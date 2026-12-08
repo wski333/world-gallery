@@ -201,32 +201,117 @@
 
   <!-- 이미지 폴백 함수를 head에 선행 선언하여 초기 렌더링 시 ReferenceError 방지 -->
   <script>
-    function handleImgError(img, label) {
-      if (!img) return;
-      const currentSrc = img.getAttribute('src') || '';
-      const origUrl = img.dataset.origUrl || currentSrc;
-
-      // 1단계 폴백: 직접 로드 실패 시 비-썸네일 원본 주소를 글로벌 CDN(wsrv.nl)으로 우회
-      if (!img.dataset.proxyTried && origUrl && !origUrl.includes('wsrv.nl') && !origUrl.includes('placehold.co')) {
-        img.dataset.proxyTried = 'true';
-        img.src = `https://wsrv.nl/?url=${encodeURIComponent(origUrl)}&w=960&q=85&output=webp`;
-        return;
+    // 단계별 이미지 복구 체인
+    //  1) Special:FilePath?width=960 (위키미디어 표준 썸네일 960px)
+    //  2) wsrv.nl 프록시 (960px 리사이즈)
+    //  3) thumb.php (960px)
+    //  4) 위키미디어 검색 API로 대체 파일 자동 탐색
+    //  5) 원본 Special:FilePath
+    //  6) 최종 플레이스홀더
+    function wikiFileUrl(f, w) {
+      return 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(f) + (w ? '?width=' + w : '');
+    }
+    function buildImgChain(file) {
+      if (!file) return [];
+      return [
+        wikiFileUrl(file, 960),
+        'https://wsrv.nl/?url=' + encodeURIComponent(wikiFileUrl(file)) + '&w=960&q=85&output=webp',
+        'https://commons.wikimedia.org/w/thumb.php?f=' + encodeURIComponent(file) + '&w=960',
+        '@search',
+        wikiFileUrl(file)
+      ];
+    }
+    async function searchWikiThumb(hint) {
+      if (!hint) return null;
+      const api = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search'
+        + '&gsrsearch=' + encodeURIComponent(hint + ' filetype:bitmap')
+        + '&gsrnamespace=6&gsrlimit=5&prop=imageinfo&iiprop=url|size&iiurlwidth=960&format=json&origin=*';
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 8000);
+      try {
+        const res = await fetch(api, { signal: ctrl.signal });
+        const data = await res.json();
+        const pages = Object.values((data.query && data.query.pages) || {})
+          .filter(p => p.imageinfo && p.imageinfo[0])
+          .sort((a, b) => (a.index || 99) - (b.index || 99));
+        if (!pages.length) return null;
+        const info = pages[0].imageinfo[0];
+        return info.thumburl || info.url || null;
+      } catch (e) {
+        return null;
+      } finally {
+        clearTimeout(timer);
       }
-
-      // 2단계 폴백: 위키미디어 thumb.php 엔드포인트로 우회 시도
-      const fileName = img.dataset.wikiFile || '';
-      if (!img.dataset.thumbPhpTried && fileName) {
-        img.dataset.thumbPhpTried = 'true';
-        img.src = `https://commons.wikimedia.org/w/thumb.php?f=${encodeURIComponent(fileName)}&w=960`;
-        return;
-      }
-
-      // 3단계 폴백: 모든 이미지 소스 실패 시 최종 대체 카드 표시
+    }
+    function showImgPlaceholder(img, label) {
       if (img.dataset.fallbackApplied) return;
       img.dataset.fallbackApplied = 'true';
       const safeLabel = encodeURIComponent(label || img.dataset.fallbackLabel || 'MUSEUM ARCHIVE');
-      img.src = `https://placehold.co/800x1000/141518/D4AF37?text=${safeLabel}`;
+      img.src = 'https://placehold.co/800x1000/141518/D4AF37?text=' + safeLabel;
     }
+    function handleImgError(img, label) {
+      if (!img || img.dataset.fallbackApplied) return;
+      const file = img.dataset.wikiFile || '';
+      const chain = buildImgChain(file);
+
+      // 이미지 요소가 새 작품으로 바뀌면 단계 초기화
+      if (img.dataset.chainFile !== file) {
+        img.dataset.chainFile = file;
+        img.dataset.chainStep = '0';
+        delete img.dataset.fallbackApplied;
+      }
+      let step = parseInt(img.dataset.chainStep || '0', 10);
+
+      // 현재 src가 체인 0단계와 같으면 중복 시도 방지
+      while (step < chain.length) {
+        const cand = chain[step];
+        step++;
+        img.dataset.chainStep = String(step);
+        if (cand === '@search') {
+          const token = String(Date.now()) + Math.random();
+          img.dataset.searchToken = token;
+          searchWikiThumb(img.dataset.searchHint || '').then(url => {
+            if (img.dataset.searchToken !== token || img.dataset.fallbackApplied) return;
+            if (url && url !== img.getAttribute('src')) {
+              img.src = url;
+            } else {
+              handleImgError(img, label);
+            }
+          });
+          return;
+        }
+        if (cand !== img.getAttribute('src')) {
+          img.src = cand;
+          return;
+        }
+      }
+      showImgPlaceholder(img, label);
+    }
+
+    // 로딩이 멈춘(에러 이벤트 없이 지연되는) 이미지를 감시하여 다음 단계로 전환
+    (function () {
+      const LIMIT = 12000;
+      setInterval(function () {
+        const now = Date.now();
+        document.querySelectorAll('img[data-wiki-file], #room-banner-img, #modal-img').forEach(function (img) {
+          const src = img.currentSrc || img.getAttribute('src') || '';
+          if (!src || img.dataset.fallbackApplied) return;
+          if (img.dataset.watchSrc !== src) {
+            img.dataset.watchSrc = src;
+            img.dataset.watchT0 = String(now);
+            return;
+          }
+          if (img.complete) return;
+          const r = img.getBoundingClientRect();
+          const near = r.bottom > -600 && r.top < window.innerHeight + 600 && (r.width > 0 || r.height > 0);
+          if (!near) { img.dataset.watchT0 = String(now); return; }
+          if (now - parseInt(img.dataset.watchT0 || now, 10) > LIMIT) {
+            img.dataset.watchT0 = String(now);
+            handleImgError(img);
+          }
+        });
+      }, 2000);
+    })();
   </script>
 </head>
 <body class="text-parchment font-sans antialiased selection:bg-gold/30 selection:text-gold-light">
@@ -501,7 +586,7 @@
         name: '내셔널 갤러리',
         nameEn: 'The National Gallery',
         established: 'EST. 1824',
-        photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/National_Gallery,_London_01.jpg',
+        photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/National_Gallery,_London.jpg',
         subtitle: '서유럽 회화의 교과서, 숨은 암호와 빛의 걸작들',
         description: '런던 트래펄가 광장에 자리한 영국 대표 국립 미술관. 13세기부터 20세기 초까지 서유럽 회화의 정수를 한눈에 조망할 수 있으며, 북유럽 르네상스의 정교한 상징과 빛의 걸작들이 전시되어 있습니다.',
         artworks: [
@@ -547,7 +632,7 @@
         name: '오르세 미술관',
         nameEn: "Musée d'Orsay",
         established: 'EST. 1986',
-        photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Mus%C3%A9e_d%27Orsay,_clock.jpg',
+        photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Pont_Royal_and_Mus%C3%A9e_d%27Orsay,_Paris_10_July_2020.jpg',
         subtitle: '벨 에포크 기차역에서 피어난 빛과 색채, 인상주의의 성지',
         description: '파리 센강 변의 옛 오르세 기차역을 개조해 탄생한 낭만적인 미술관. 거대한 아치형 유리 천장과 상징적인 대형 시계 아래로 쏟아지는 빛 속에서 19세기 사실주의와 인상주의의 걸작들을 만날 수 있습니다.',
         artworks: [
@@ -593,7 +678,7 @@
         name: '우피치 미술관',
         nameEn: 'Uffizi Gallery',
         established: 'EST. 1581',
-        photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Ponte_Vecchio_from_Uffizi.jpg',
+        photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Uffizi_Gallery_hallway.JPG',
         subtitle: '메디치 가문이 남긴 르네상스와 신화의 보고',
         description: '피렌체 아르노강 변에 자리한 세계에서 가장 오래된 미술관 중 하나. 메디치 가문이 수집한 찬란한 르네상스 회화와 신화 속 걸작들이 장엄한 회랑을 따라 펼쳐집니다.',
         artworks: [
@@ -644,7 +729,7 @@
         lifespan: '1853–1890',
         tagline: '소용돌이치는 밤하늘과 불꽃 같은 영혼의 색채',
         description: '짧지만 치열했던 10년의 화업 동안 2,000여 점의 작품을 남긴 불멸의 거장. 강렬한 노랑과 깊은 코발트블루, 두꺼운 붓터치 속에 인간의 고독과 자연을 향한 찬란한 경외심을 담아냈습니다.',
-        photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg',
+        photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Vincent_Willem_van_Gogh_-_Cafe_Terrace_at_Night_(Yorck).jpg',
         artworks: [
           {
             title: '별이 빛나는 밤',
@@ -674,7 +759,7 @@
             artist: '빈센트 반 고흐',
             year: '1888년',
             location: '네덜란드 크뢸러 뮐러 미술관',
-            image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Van_Gogh_-_Terrace_of_a_Caf%C3%A9_at_Night_(Place_du_Forum)_1888.jpg',
+            image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Vincent_Willem_van_Gogh_-_Cafe_Terrace_at_Night_(Yorck).jpg',
             commentary: '검은색 물감을 단 한 방울도 쓰지 않고 깊은 밤의 정취를 완성한 아를 포룸 광장의 야경입니다. 따뜻한 황금빛 가스등이 비추는 테라스와 별빛이 쏟아지는 코발트블루 밤하늘의 보색 대비가 잊지 못할 낭만을 자아냅니다.',
             point: '왼쪽의 찬란한 노란빛 카페와 오른쪽의 깊은 파란빛 밤거리, 그리고 그 두 세계를 잇는 조약돌 바닥의 원근법 구도를 감상해 보세요. 시선이 자연스럽게 테라스 안쪽의 따뜻한 빛 속으로 빨려 들어갑니다.',
             hidden: '고흐는 어두운 밤거리에서 색깔을 구별하며 그리기 위해 밀짚모자 테두리에 촛불을 여러 개 꽂아 불을 밝힌 채 작업했다고 전해집니다. 또한 일부 미술사학자들은 테라스 중앙에 하얀 옷을 입고 서 있는 웨이터와 그를 둘러싼 12명의 손님, 그리고 뒤쪽 창틀의 십자가 모양이 레오나르도 다빈치의 ‘최후의 만찬’을 오마주한 숨은 구도라고 해석하기도 합니다.'
@@ -973,30 +1058,42 @@
     // 위키미디어 공식 API로 모든 이미지를 /thumb/ 없는 원본 직접 CDN(upload.wikimedia.org) 주소로 일괄 변환
     // (위키미디어 2026 정책상 /thumb/ 외부 핫링크 429 차단 우회)
     async function resolveAllWikimediaImages() {
-      const cacheKey = 'museum_archive_wiki_direct_v4';
+      const cacheKey = 'museum_archive_wiki_direct_v5';
       let urlMap = {};
       try {
         sessionStorage.removeItem('museum_archive_wiki_cdn_v2');
         sessionStorage.removeItem('museum_archive_wiki_cdn_v3');
+        sessionStorage.removeItem('museum_archive_wiki_direct_v4');
         const cached = sessionStorage.getItem(cacheKey);
         if (cached) urlMap = JSON.parse(cached);
       } catch (e) {}
 
       // 모든 미술관/거장/작품에서 고유 파일명 수집
       const allUrls = new Set();
+      const artistEn = (a) => { const mm = /\(([^)]+)\)/.exec(a.artist || ''); return mm ? mm[1] : (a.artist || ''); };
+      const hintMap = {};
       Object.values(MUSEUMS).forEach(m => {
         m.wikiFile = extractWikiFileName(m.photo) || '';
+        m.searchHint = (m.nameEn || '') + ' museum building';
+        if (m.wikiFile) hintMap[m.wikiFile] = m.searchHint;
         allUrls.add(m.photo);
         m.artworks.forEach(a => {
           a.wikiFile = extractWikiFileName(a.image) || '';
+          a.searchHint = (a.titleEn || '') + ' ' + artistEn(a) + ' painting';
+          if (a.wikiFile) hintMap[a.wikiFile] = a.searchHint;
           allUrls.add(a.image);
         });
       });
       Object.values(MASTERS).forEach(m => {
         m.wikiFile = extractWikiFileName(m.photo) || '';
+        const first = m.artworks[0];
+        m.searchHint = first ? (first.titleEn + ' ' + (m.nameEn || '') + ' painting') : (m.nameEn || '');
+        if (m.wikiFile && !hintMap[m.wikiFile]) hintMap[m.wikiFile] = m.searchHint;
         allUrls.add(m.photo);
         m.artworks.forEach(a => {
           a.wikiFile = extractWikiFileName(a.image) || '';
+          a.searchHint = (a.titleEn || '') + ' ' + (m.nameEn || '') + ' painting';
+          if (a.wikiFile && !hintMap[a.wikiFile]) hintMap[a.wikiFile] = a.searchHint;
           allUrls.add(a.image);
         });
       });
@@ -1016,10 +1113,10 @@
 
         await Promise.all(chunks.map(async (chunk) => {
           const titles = chunk.map(n => `File:${n}`).join('|');
-          const apiUrl = `https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent(titles)}&prop=imageinfo&iiprop=url&redirects=1&format=json&origin=*`;
+          const apiUrl = `https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent(titles)}&prop=imageinfo&iiprop=url&iiurlwidth=960&redirects=1&format=json&origin=*`;
           try {
             const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 5000);
+            const timer = setTimeout(() => controller.abort(), 8000);
             const res = await fetch(apiUrl, { signal: controller.signal });
             clearTimeout(timer);
             if (!res.ok) return;
@@ -1033,8 +1130,8 @@
             (data.query?.redirects || []).forEach(r => { redirectMap[r.from] = r.to; });
             Object.values(data.query?.pages || {}).forEach(p => {
               const info = p.imageinfo && p.imageinfo[0];
-              if (info && info.url) {
-                titleToUrl[p.title] = info.url;
+              if (info && (info.thumburl || info.url)) {
+                titleToUrl[p.title] = info.thumburl || info.url;
               }
             });
 
@@ -1056,11 +1153,25 @@
         } catch (e) {}
       }
 
+      // API에서 찾지 못한 파일(이름 오류 등)은 위키미디어 검색으로 대체 이미지 탐색
+      const stillMissing = [];
+      allUrls.forEach(u => {
+        const name = extractWikiFileName(u);
+        if (name && !urlMap[name] && !stillMissing.includes(name)) stillMissing.push(name);
+      });
+      if (stillMissing.length > 0) {
+        await Promise.all(stillMissing.map(async (name) => {
+          const found = await searchWikiThumb(hintMap[name] || name.replace(/[_]/g, ' ').replace(/\.[a-z]+$/i, ''));
+          if (found) urlMap[name] = found;
+        }));
+        try { sessionStorage.setItem(cacheKey, JSON.stringify(urlMap)); } catch (e) {}
+      }
+
       // 변환된 직접 CDN 주소 적용
       const applyResolved = (rawUrl) => {
         const name = extractWikiFileName(rawUrl);
         if (!name) return rawUrl;
-        return urlMap[name] || rawUrl;
+        return (window.EMBEDDED_IMAGES && window.EMBEDDED_IMAGES[name]) || urlMap[name] || (rawUrl + '?width=960');
       };
 
       Object.values(MUSEUMS).forEach(m => {
@@ -1140,6 +1251,7 @@
               decoding="async"
               data-orig-url="${escapeAttr(m.photo)}"
               data-wiki-file="${escapeAttr(m.wikiFile)}"
+              data-search-hint="${escapeAttr(m.searchHint)}"
               data-fallback-label="${escapeAttr(m.nameEn)}"
               onerror="handleImgError(this)"
               class="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-110"
@@ -1192,6 +1304,7 @@
               decoding="async"
               data-orig-url="${escapeAttr(master.photo)}"
               data-wiki-file="${escapeAttr(master.wikiFile)}"
+              data-search-hint="${escapeAttr(master.searchHint)}"
               data-fallback-label="${escapeAttr(master.nameEn)}"
               onerror="handleImgError(this)"
               class="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-110"
@@ -1314,10 +1427,11 @@
     function renderExhibition({ bannerPhoto, bannerWikiFile, badge1, badge2, title, titleEn, description, artworks, isMaster }) {
       const bannerImg = document.getElementById('room-banner-img');
       delete bannerImg.dataset.fallbackApplied;
-      delete bannerImg.dataset.proxyTried;
-      delete bannerImg.dataset.thumbPhpTried;
+      delete bannerImg.dataset.chainFile;
+      delete bannerImg.dataset.chainStep;
       bannerImg.dataset.origUrl = bannerPhoto;
       bannerImg.dataset.wikiFile = bannerWikiFile || '';
+      bannerImg.dataset.searchHint = (isMaster ? (MASTERS[activeId] && MASTERS[activeId].searchHint) : (MUSEUMS[activeId] && MUSEUMS[activeId].searchHint)) || '';
       bannerImg.src = bannerPhoto;
       bannerImg.alt = title;
 
@@ -1350,6 +1464,7 @@
                           decoding="async"
                           data-orig-url="${escapeAttr(art.image)}"
                           data-wiki-file="${escapeAttr(art.wikiFile)}"
+                          data-search-hint="${escapeAttr(art.searchHint)}"
                           data-fallback-label="${escapeAttr(art.titleEn)}"
                           onerror="handleImgError(this)"
                           class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -1418,10 +1533,11 @@
       isZoomed = false;
       const img = document.getElementById('modal-img');
       delete img.dataset.fallbackApplied;
-      delete img.dataset.proxyTried;
-      delete img.dataset.thumbPhpTried;
+      delete img.dataset.chainFile;
+      delete img.dataset.chainStep;
       img.dataset.origUrl = art.image;
       img.dataset.wikiFile = art.wikiFile || '';
+      img.dataset.searchHint = art.searchHint || '';
       img.classList.remove('zoomed-img');
       img.src = art.image;
       img.alt = `${art.title} - ${art.artist}`;
