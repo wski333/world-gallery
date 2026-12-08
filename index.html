@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MUSEUM ARCHIVE | 세계 명화 프라이빗 도슨트</title>
+  <title>MUSEUM ARCHIVE | PRIVATE DOCENT — 세계 명화 도슨트 아카이브</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Cormorant Garamond, Playfair Display, Noto Serif KR, Noto Sans KR -->
@@ -19,8 +19,8 @@
             obsidian: '#0E0F11',
             gallery: '#141518',
             panel: '#1A1C20',
-            brass: '#C9A96E',
-            'brass-light': '#E4C890',
+            brass: '#C9A86A',
+            'brass-light': '#E5C88B',
             'brass-dark': '#8C6F3E',
             parchment: '#EAE4D8',
             mist: '#9E9A90',
@@ -36,7 +36,7 @@
   </script>
 
   <style>
-    /* 기본 다크 갤러리 벽면 질감 및 스크롤 */
+    /* 다크 옵시디언 갤러리 벽면 및 부드러운 스크롤 */
     html {
       scroll-behavior: smooth;
       background-color: #0E0F11;
@@ -46,31 +46,17 @@
     body {
       background-color: #0E0F11;
       background-image:
-        radial-gradient(circle at 50% 0%, rgba(201, 169, 110, 0.08) 0%, transparent 55%),
+        radial-gradient(circle at 50% 0%, rgba(201, 168, 106, 0.10) 0%, transparent 55%),
         radial-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 0);
       background-size: 100% 100%, 28px 28px;
       overflow-x: hidden;
     }
 
-    /* 미세한 미술관 플라스터(석고) 텍스처 오버레이 */
+    /* 미세한 미술관 플라스터(석고) 텍스처 */
     .wall-texture {
       background-image:
-        linear-gradient(180deg, rgba(14, 15, 17, 0.92) 0%, rgba(20, 21, 24, 0.96) 100%),
+        linear-gradient(180deg, rgba(14, 15, 17, 0.94) 0%, rgba(20, 21, 24, 0.98) 100%),
         repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.012) 0px, rgba(255, 255, 255, 0.012) 1px, transparent 1px, transparent 4px);
-    }
-
-    /* 히어로 부유하는 빛/먼지 입자 애니메이션 */
-    @keyframes floatDust {
-      0%, 100% { transform: translateY(0px) translateX(0px); opacity: 0.2; }
-      50% { transform: translateY(-28px) translateX(12px); opacity: 0.65; }
-    }
-    .dust-particle {
-      position: absolute;
-      border-radius: 9999px;
-      background: radial-gradient(circle, rgba(228, 200, 144, 0.85) 0%, transparent 70%);
-      pointer-events: none;
-      animation: floatDust var(--dur, 9s) ease-in-out infinite;
-      animation-delay: var(--delay, 0s);
     }
 
     /* 천장 트랙 조명 스포트라이트 빔 */
@@ -84,14 +70,14 @@
       left: 50%;
       transform: translateX(-50%);
       width: 115%;
-      height: 180px;
-      background: radial-gradient(ellipse at 50% 0%, rgba(228, 200, 144, 0.20) 0%, rgba(201, 169, 110, 0.05) 48%, transparent 75%);
+      height: 185px;
+      background: radial-gradient(ellipse at 50% 0%, rgba(229, 200, 139, 0.22) 0%, rgba(201, 168, 106, 0.06) 48%, transparent 76%);
       pointer-events: none;
       z-index: 0;
       transition: opacity 0.4s ease;
     }
     .spotlight-beam:hover::before {
-      background: radial-gradient(ellipse at 50% 0%, rgba(228, 200, 144, 0.32) 0%, rgba(201, 169, 110, 0.09) 52%, transparent 78%);
+      background: radial-gradient(ellipse at 50% 0%, rgba(229, 200, 139, 0.34) 0%, rgba(201, 168, 106, 0.10) 52%, transparent 78%);
     }
 
     /* 3D 원근감 틸트 컨테이너 */
@@ -108,7 +94,7 @@
       transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s ease;
     }
 
-    /* 마우스 추적 반사광 (Glare / Spotlight Sheen) */
+    /* 마우스 추적 스포트라이트 반사광 (Glare) */
     .tilt-glare {
       position: absolute;
       inset: 0;
@@ -117,8 +103,8 @@
       transition: opacity 0.35s ease;
       background: radial-gradient(
         circle 280px at var(--mx, 50%) var(--my, 50%),
-        rgba(244, 226, 185, 0.22) 0%,
-        rgba(201, 169, 110, 0.06) 45%,
+        rgba(244, 226, 185, 0.24) 0%,
+        rgba(201, 168, 106, 0.07) 45%,
         transparent 75%
       );
       z-index: 20;
@@ -127,25 +113,25 @@
       opacity: 1;
     }
 
-    /* 클래식 다층 유럽 미술관 액자 (월넛/에보니 외곽 + 앤틱 골드 내곽 + 박물관 매트) */
+    /* 클래식 다층 유럽 미술관 액자 (월넛 외곽 + 앤틱 골드 내곽 베벨 + 박물관 매트) */
     .museum-frame {
-      background: linear-gradient(145deg, #2b2119 0%, #15100c 48%, #241b14 100%);
+      background: linear-gradient(145deg, #2d2219 0%, #16100c 48%, #261c14 100%);
       padding: 13px;
       border-radius: 3px;
-      border: 1px solid rgba(201, 169, 110, 0.35);
+      border: 1px solid rgba(201, 168, 106, 0.38);
       box-shadow:
         0 28px 50px -12px rgba(0, 0, 0, 0.88),
         0 10px 20px -6px rgba(0, 0, 0, 0.7),
-        inset 0 1px 1px rgba(255, 236, 195, 0.25),
+        inset 0 1px 1px rgba(255, 236, 195, 0.28),
         inset 0 -2px 6px rgba(0, 0, 0, 0.85);
     }
     .museum-frame-inner {
       padding: 3px;
-      background: linear-gradient(135deg, #e4c890 0%, #9b7a42 50%, #c9a96e 100%);
+      background: linear-gradient(135deg, #E5C88B 0%, #9B7A42 50%, #C9A86A 100%);
       box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
     }
     .museum-matte {
-      background: linear-gradient(180deg, #efebe2 0%, #e4ded2 100%);
+      background: linear-gradient(180deg, #EFEBE2 0%, #E4DED2 100%);
       padding: 14px;
       box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.32);
     }
@@ -157,18 +143,18 @@
       background-color: #161513;
     }
 
-    /* 황동 전시 명패 (Brass Placard) */
+    /* 다크 황동 전시 명패 (Brass Plaque) */
     .brass-placard {
       background: linear-gradient(135deg, #211d17 0%, #161411 55%, #231e16 100%);
-      border: 1px solid rgba(201, 169, 110, 0.32);
+      border: 1px solid rgba(201, 168, 106, 0.34);
       box-shadow:
         0 10px 24px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(228, 200, 144, 0.18);
+        inset 0 1px 0 rgba(229, 200, 139, 0.20);
     }
 
     /* 모달 작품 확대 */
     .zoomed-img {
-      transform: scale(1.7);
+      transform: scale(1.65);
       cursor: zoom-out !important;
     }
 
@@ -201,19 +187,19 @@
       border-radius: 9999px;
     }
     .custom-scroll::-webkit-scrollbar-thumb:hover {
-      background: #C9A96E;
+      background: #C9A86A;
     }
   </style>
 </head>
 <body class="text-parchment font-sans antialiased selection:bg-brass/30 selection:text-brass-light">
 
-  <!-- 상단 글래스모피즘 갤러리 네비게이션 -->
-  <header class="fixed top-0 inset-x-0 z-40 bg-obsidian/75 backdrop-blur-md border-b border-brass/15">
+  <!-- 상단 고정 글래스모피즘 네비게이션 -->
+  <header class="sticky top-0 inset-x-0 z-40 bg-obsidian/80 backdrop-blur-md border-b border-brass/15">
     <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between">
-      <a href="#top" class="flex items-center gap-3 group">
-        <span class="w-2 h-2 rotate-45 bg-brass group-hover:scale-125 transition-transform"></span>
+      <a href="#museums" class="flex items-center gap-2.5 group">
+        <span class="text-brass text-sm sm:text-base group-hover:scale-125 transition-transform">◆</span>
         <div class="flex items-baseline gap-2.5">
-          <span class="font-display text-xl sm:text-2xl font-semibold tracking-[0.18em] text-parchment group-hover:text-brass-light transition-colors">MUSEUM ARCHIVE</span>
+          <span class="font-display text-lg sm:text-2xl font-semibold tracking-[0.18em] text-parchment group-hover:text-brass-light transition-colors">MUSEUM ARCHIVE</span>
           <span class="hidden md:inline-block text-[11px] text-mist tracking-[0.22em] border-l border-brass/25 pl-3">PRIVATE DOCENT</span>
         </div>
       </a>
@@ -226,84 +212,44 @@
     </div>
   </header>
 
-  <!-- 시네마틱 풀블리드 미술관 히어로 섹션 -->
-  <section id="top" class="relative min-h-[88vh] flex items-center justify-center overflow-hidden pt-20">
-    <!-- 실제 클래식 유럽 미술관 내부 배경 사진 -->
-    <div class="absolute inset-0 z-0">
-      <img
-        src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Grande_Galerie_du_Louvre_-_2018.jpg/1600px-Grande_Galerie_du_Louvre_-_2018.jpg"
-        alt="유럽 클래식 미술관 대전시실"
-        referrerpolicy="no-referrer"
-        onerror="this.style.display='none'"
-        class="w-full h-full object-cover object-center scale-105 opacity-40"
-      >
-      <!-- 드라마틱한 다크 비네팅 및 텅스텐 조명 그라데이션 -->
-      <div class="absolute inset-0 bg-gradient-to-b from-obsidian/85 via-obsidian/55 to-obsidian"></div>
-      <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(228,200,144,0.16)_0%,rgba(14,15,17,0.88)_70%)]"></div>
-    </div>
+  <!-- 히어로 & 3개국 미술관 입구 선택 섹션 -->
+  <section id="museums" class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 pt-14 sm:pt-20 pb-20">
+    <!-- 상단 천장 스포트라이트 빛 번짐 -->
+    <div class="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[85%] h-64 bg-[radial-gradient(ellipse_at_50%_0%,rgba(229,200,139,0.14)_0%,transparent_72%)]"></div>
 
-    <!-- 은은하게 떠다니는 전시장 빛 입자 -->
-    <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-      <span class="dust-particle w-2 h-2 top-[28%] left-[18%]" style="--dur: 8s; --delay: 0s;"></span>
-      <span class="dust-particle w-1.5 h-1.5 top-[42%] left-[76%]" style="--dur: 11s; --delay: 2s;"></span>
-      <span class="dust-particle w-2.5 h-2.5 top-[65%] left-[30%]" style="--dur: 10s; --delay: 1s;"></span>
-      <span class="dust-particle w-1.5 h-1.5 top-[34%] left-[62%]" style="--dur: 9s; --delay: 3.5s;"></span>
-      <span class="dust-particle w-2 h-2 top-[58%] left-[84%]" style="--dur: 12s; --delay: 1.5s;"></span>
-    </div>
-
-    <!-- 히어로 중앙 타이포그래피 -->
-    <div class="relative z-10 max-w-4xl mx-auto px-6 text-center">
-      <div class="inline-flex items-center gap-3 px-4 py-1.5 rounded-full border border-brass/30 bg-obsidian/60 backdrop-blur-sm mb-7">
-        <span class="w-1.5 h-1.5 rounded-full bg-brass animate-pulse"></span>
-        <span class="text-[10px] sm:text-xs font-medium tracking-[0.32em] text-brass-light uppercase">
-          Private Evening Exhibition · London · Paris · Florence
-        </span>
-      </div>
-
-      <h1 class="font-serif text-3xl sm:text-5xl md:text-6xl font-light tracking-tight text-parchment leading-snug sm:leading-[1.22] mb-6">
-        어둠 속 조명 아래 깨어나는<br>
-        <span class="font-semibold text-transparent bg-clip-text bg-gradient-to-r from-brass-light via-parchment to-brass">세계 3대 미술관 프라이빗 투어</span>
-      </h1>
-
-      <p class="max-w-2xl mx-auto text-sm sm:text-base text-mist font-light leading-relaxed mb-10">
-        관람객이 모두 떠난 고요한 저녁의 유럽 미술관으로 당신을 초대합니다.<br class="hidden sm:block">
-        런던, 파리, 피렌체의 전시실에 입장해 명화 속 숨겨진 이야기와 음성 도슨트를 감상해 보세요.
-      </p>
-
-      <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-        <a href="#museums" class="group inline-flex items-center gap-3 px-8 py-3.5 rounded-full bg-gradient-to-r from-brass to-brass-light text-obsidian font-medium text-xs sm:text-sm tracking-[0.15em] uppercase shadow-[0_0_30px_rgba(201,169,110,0.3)] hover:shadow-[0_0_40px_rgba(228,200,144,0.5)] transition-all">
-          <span>전시실 입장하기</span>
-          <svg class="w-4 h-4 group-hover:translate-y-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
-          </svg>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3개국 미술관 입구 선택 섹션 (고화질 건축 사진 + 3D 틸트 카드) -->
-  <section id="museums" class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 pt-10 pb-20">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-3">
+    <div class="relative flex flex-col sm:flex-row sm:items-end justify-between mb-10 sm:mb-12 gap-4">
       <div>
-        <p class="text-[11px] tracking-[0.3em] text-brass uppercase font-medium mb-2">01 · Select Museum</p>
-        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-parchment">어느 미술관으로 입장하시겠습니까?</h2>
+        <p class="text-[11px] tracking-[0.3em] text-brass uppercase font-medium mb-2.5">01 · SELECT MUSEUM</p>
+        <h1 class="font-serif text-3xl sm:text-4xl md:text-[42px] font-semibold text-parchment leading-tight">
+          어느 미술관으로 입장하시겠습니까?
+        </h1>
       </div>
-      <p class="text-xs sm:text-sm text-mist font-light">카드를 클릭하면 해당 미술관의 전시실로 이동합니다.</p>
+      <p class="text-xs sm:text-sm text-mist font-light">
+        카드를 클릭하면 해당 미술관의 프라이빗 전시실로 이동합니다.
+      </p>
     </div>
 
+    <!-- 3D 틸트 미술관 입구 카드 3열 -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8" id="museum-selector">
-      <!-- JavaScript로 3D 틸트 미술관 카드 렌더링 -->
+      <!-- JavaScript 렌더링 -->
     </div>
   </section>
 
-  <!-- 현재 선택된 미술관 전시실 (건축 배너 + 스포트라이트 액자 그리드) -->
+  <!-- 선택된 미술관 전시실 (건축 배너 + 스포트라이트 액자 3열) -->
   <main id="exhibition" class="relative wall-texture border-t border-brass/15 pb-28">
-    <!-- 선택된 미술관 전용 건축 헤더 배너 -->
+    <!-- 미술관 건축 헤더 배너 -->
     <div class="relative overflow-hidden border-b border-brass/15">
       <div class="absolute inset-0 z-0">
-        <img id="room-banner-img" src="" alt="" referrerpolicy="no-referrer" class="w-full h-full object-cover object-center opacity-30 transition-all duration-700">
-        <div class="absolute inset-0 bg-gradient-to-r from-obsidian via-obsidian/80 to-obsidian/50"></div>
-        <div class="absolute inset-0 bg-gradient-to-t from-gallery via-transparent to-obsidian/70"></div>
+        <img
+          id="room-banner-img"
+          src=""
+          alt=""
+          referrerpolicy="no-referrer"
+          loading="lazy"
+          class="w-full h-full object-cover object-center opacity-40 transition-all duration-700"
+        >
+        <div class="absolute inset-0 bg-gradient-to-r from-obsidian via-obsidian/80 to-obsidian/45"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-gallery via-transparent to-obsidian/65"></div>
       </div>
 
       <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 py-14 sm:py-20 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
@@ -314,15 +260,15 @@
             <span id="room-est"></span>
           </div>
           <h2 id="room-title" class="font-serif text-3xl sm:text-4xl font-semibold text-parchment mb-2"></h2>
-          <p id="room-title-en" class="font-display italic text-lg sm:text-xl text-brass-light/85 mb-5"></p>
-          <p id="room-desc" class="text-sm sm:text-base text-mist font-light leading-relaxed"></p>
+          <p id="room-title-en" class="font-display italic text-lg sm:text-xl text-brass-light/90 mb-5"></p>
+          <p id="room-desc" class="text-sm sm:text-base text-parchment/80 font-light leading-relaxed"></p>
         </div>
-        <div class="flex items-center gap-3 text-xs text-brass-light/80 border border-brass/25 bg-obsidian/55 backdrop-blur-sm px-4 py-2.5 rounded-full self-start lg:self-end">
+        <div class="flex items-center gap-3 text-xs text-brass-light/90 border border-brass/30 bg-obsidian/60 backdrop-blur-sm px-4 py-2.5 rounded-full self-start lg:self-end">
           <svg class="w-4 h-4 text-brass" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
             <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
           </svg>
-          <span>액자에 커서를 올리고 클릭해 도슨트를 열어보세요</span>
+          <span>액자에 커서를 올리고 클릭해 도슨트를 감상하세요</span>
         </div>
       </div>
     </div>
@@ -330,27 +276,27 @@
     <!-- 전시 작품 3열 스포트라이트 월 -->
     <div class="max-w-7xl mx-auto px-5 sm:px-8 pt-16 sm:pt-20">
       <div id="artwork-grid" class="grid grid-cols-1 md:grid-cols-3 gap-12 sm:gap-10 lg:gap-12">
-        <!-- JavaScript로 3D 틸트 액자 및 황동 명패 렌더링 -->
+        <!-- JavaScript 렌더링 -->
       </div>
     </div>
   </main>
 
   <!-- 푸터 -->
   <footer class="border-t border-brass/15 bg-obsidian">
-    <div class="max-w-7xl mx-auto px-5 sm:px-8 py-12 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-mist">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-mist">
       <div class="flex items-center gap-2.5">
-        <span class="w-1.5 h-1.5 rotate-45 bg-brass"></span>
+        <span class="text-brass">◆</span>
         <span class="font-display font-semibold text-parchment tracking-[0.2em] text-sm">MUSEUM ARCHIVE</span>
         <span class="text-brass/30">|</span>
-        <span>세계 명화 프라이빗 도슨트</span>
+        <span>세계 명화 도슨트 아카이브</span>
       </div>
       <p class="text-center sm:text-right font-light text-mist/80">
-        수록된 고전 명화 및 미술관 건축 사진은 Wikimedia Commons 퍼블릭 도메인 및 오픈 라이선스 자료를 활용합니다.
+        수록된 명화 및 미술관 건축 사진은 Wikimedia Commons 퍼블릭 도메인 및 오픈 라이선스 자료를 활용합니다.
       </p>
     </div>
   </footer>
 
-  <!-- 럭셔리 다크 프라이빗 도슨트 모달 -->
+  <!-- 프라이빗 도슨트 모달 -->
   <div id="docent-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-5 bg-black/85 backdrop-blur-md transition-opacity" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="relative w-full max-w-6xl max-h-[94vh] bg-gallery rounded-2xl shadow-[0_30px_90px_rgba(0,0,0,0.95)] border border-brass/25 overflow-hidden flex flex-col lg:flex-row">
 
@@ -363,31 +309,30 @@
 
       <!-- 왼쪽: 스포트라이트 명화 뷰어 (클릭 확대 + 이전/다음 이동) -->
       <div class="lg:w-[52%] bg-[#0B0C0E] relative flex flex-col items-center justify-center p-6 sm:p-10 min-h-[300px] lg:min-h-[620px] overflow-hidden border-b lg:border-b-0 lg:border-r border-brass/15">
-        <!-- 모달 내부 상단 은은한 스포트라이트 -->
-        <div class="absolute top-0 inset-x-0 h-44 bg-[radial-gradient(ellipse_at_50%_0%,rgba(228,200,144,0.18)_0%,transparent_75%)] pointer-events-none"></div>
+        <div class="absolute top-0 inset-x-0 h-44 bg-[radial-gradient(ellipse_at_50%_0%,rgba(229,200,139,0.18)_0%,transparent_75%)] pointer-events-none"></div>
 
-        <div id="modal-img-wrapper" class="relative z-10 w-full flex-1 flex items-center justify-center overflow-hidden">
+        <div class="relative z-10 w-full flex-1 flex items-center justify-center overflow-hidden">
           <div class="museum-frame max-w-full">
             <div class="museum-frame-inner">
               <div class="museum-matte !p-2.5 sm:!p-3.5">
                 <div class="museum-canvas-wrap">
-                  <img id="modal-img" src="" alt="" referrerpolicy="no-referrer" onclick="toggleZoom()" class="max-h-[38vh] lg:max-h-[62vh] w-auto object-contain transition-transform duration-300 cursor-zoom-in select-none">
+                  <img
+                    id="modal-img"
+                    src=""
+                    alt=""
+                    referrerpolicy="no-referrer"
+                    onclick="toggleZoom()"
+                    class="max-h-[38vh] lg:max-h-[62vh] w-auto object-contain transition-transform duration-300 cursor-zoom-in select-none"
+                  >
                 </div>
               </div>
             </div>
-          </div>
-
-          <!-- 이미지 로드 실패 시 폴백 -->
-          <div id="modal-img-fallback" class="hidden flex-col items-center justify-center w-64 h-80 border border-brass/40 bg-panel p-6 text-center rounded">
-            <span class="text-xs tracking-widest text-brass uppercase mb-2">Masterpiece</span>
-            <p id="fallback-title" class="font-serif text-base font-semibold text-parchment"></p>
-            <p class="text-xs text-mist mt-2">이미지를 불러올 수 없습니다</p>
           </div>
         </div>
 
         <!-- 하단 확대 안내 및 이전/다음 작품 네비게이션 -->
         <div class="relative z-10 w-full mt-5 pt-4 border-t border-brass/15 flex items-center justify-between gap-2 text-xs text-mist">
-          <button onclick="navigateArtwork(-1)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-brass/25 hover:border-brass hover:text-brass-light transition-colors">
+          <button onclick="navigateArtwork(-1)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-brass/25 hover:border-brass hover:text-brass-light transition-colors">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
             <span>이전 작품</span>
           </button>
@@ -397,7 +342,7 @@
             그림 클릭 시 확대
           </span>
 
-          <button onclick="navigateArtwork(1)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-brass/25 hover:border-brass hover:text-brass-light transition-colors">
+          <button onclick="navigateArtwork(1)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-brass/25 hover:border-brass hover:text-brass-light transition-colors">
             <span>다음 작품</span>
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
           </button>
@@ -420,9 +365,9 @@
           </div>
         </div>
 
-        <!-- 음성 도슨트 컨트롤 -->
+        <!-- 음성 도슨트 버튼 -->
         <div class="mb-7">
-          <button id="tts-btn" onclick="toggleSpeech()" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-6 py-3 rounded-full bg-gradient-to-r from-brass to-brass-light hover:brightness-110 text-obsidian text-xs sm:text-sm font-semibold tracking-wide transition-all shadow-[0_6px_24px_rgba(201,169,110,0.28)]">
+          <button id="tts-btn" onclick="toggleSpeech()" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-6 py-3 rounded-full bg-gradient-to-r from-brass to-brass-light hover:brightness-110 text-obsidian text-xs sm:text-sm font-semibold tracking-wide transition-all shadow-[0_6px_24px_rgba(201,168,106,0.28)]">
             <span id="tts-icon">
               <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
             </span>
@@ -434,39 +379,41 @@
           <p id="tts-status" class="text-[11px] text-brass-light/80 mt-2 hidden"></p>
         </div>
 
-        <!-- 도슨트 스토리텔링 3단 구성 -->
+        <!-- 도슨트 해설 3단 구성 (작품 해설 · 숨은 디테일 · 감상 포인트) -->
         <div class="space-y-6 text-sm leading-relaxed text-parchment/90">
-          <!-- 01. 한 줄 큐레이션 -->
-          <div class="bg-panel border border-brass/25 rounded-xl p-5 relative overflow-hidden">
-            <div class="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-brass-light to-brass-dark"></div>
-            <span class="inline-block text-[10px] font-semibold tracking-[0.24em] text-brass uppercase mb-2">01 · 한 줄 큐레이션</span>
-            <p id="modal-hook" class="font-serif text-base font-medium text-parchment leading-relaxed"></p>
-          </div>
-
-          <!-- 02. 화가의 비하인드 스토리 -->
+          <!-- 01. 작품 해설 -->
           <div>
             <h4 class="text-[11px] font-semibold tracking-[0.22em] text-brass uppercase mb-2.5">
-              02 · 화가의 비하인드 스토리
+              01 · 작품 해설
             </h4>
-            <p id="modal-story" class="text-parchment/80 font-light leading-7 whitespace-pre-line"></p>
+            <p id="modal-commentary" class="text-parchment/85 font-light leading-7 whitespace-pre-line"></p>
           </div>
 
-          <!-- 03. 그림 속 숨은 포인트 -->
-          <div class="bg-obsidian/65 border border-brass/20 rounded-xl p-5">
-            <h4 class="text-[11px] font-semibold tracking-[0.22em] text-brass-light uppercase mb-2.5 flex items-center gap-2">
+          <!-- 02. 숨은 디테일 -->
+          <div class="bg-panel border border-brass/25 rounded-xl p-5 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-brass-light to-brass-dark"></div>
+            <h4 class="text-[11px] font-semibold tracking-[0.22em] text-brass-light uppercase mb-2 flex items-center gap-2">
               <svg class="w-3.5 h-3.5 text-brass" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
               </svg>
-              <span>03 · 그림 속 숨은 디테일</span>
+              <span>02 · 숨은 디테일</span>
             </h4>
-            <p id="modal-detail" class="text-parchment/80 font-light leading-7"></p>
+            <p id="modal-detail" class="text-parchment/85 font-light leading-7"></p>
+          </div>
+
+          <!-- 03. 감상 포인트 -->
+          <div class="bg-obsidian/65 border border-brass/20 rounded-xl p-5">
+            <h4 class="text-[11px] font-semibold tracking-[0.22em] text-brass uppercase mb-2">
+              03 · 감상 포인트
+            </h4>
+            <p id="modal-point" class="font-serif text-sm sm:text-[15px] text-parchment/95 leading-7"></p>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 애플리케이션 데이터 및 3D 틸트 / 도슨트 스크립트 -->
+  <!-- 데이터 및 인터랙션 스크립트 -->
   <script>
     const MUSEUMS = {
       uk: {
@@ -476,9 +423,9 @@
         name: '내셔널 갤러리',
         nameEn: 'The National Gallery',
         established: 'EST. 1824',
-        photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/National_Gallery_London_2012.jpg/1280px-National_Gallery_London_2012.jpg',
+        photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/National_Gallery_and_Trafalgar_Square.jpg?width=1200',
         subtitle: '서유럽 회화의 교과서, 숨은 암호와 빛의 걸작들',
-        description: '런던 트래펄가 광장에 자리한 영국 대표 국립 미술관. 13세기부터 20세기 초까지의 서유럽 회화 걸작과 그림 속에 기발한 암호를 숨겨둔 북유럽 르네상스의 정수를 만날 수 있습니다.',
+        description: '런던 트래펄가 광장에 자리한 영국 대표 국립 미술관. 13세기부터 20세기 초까지 서유럽 회화의 정수를 한눈에 조망할 수 있으며, 북유럽 르네상스의 정교한 상징과 빛의 걸작들이 전시되어 있습니다.',
         artworks: [
           {
             id: 'arnolfini',
@@ -487,22 +434,10 @@
             artist: '얀 반 에이크 (Jan van Eyck)',
             year: '1434년',
             medium: '오크 패널에 유채',
-            image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Van_Eyck_-_Arnolfini_Portrait.jpg/800px-Van_Eyck_-_Arnolfini_Portrait.jpg',
-            hook: '“590년 전 화가가 그림 속에 직접 서명하고 증인으로 남긴 가장 화려한 결혼 계약서”',
-            story: '부유한 이탈리아 상인 조반니 아르놀피니와 그의 아내가 손을 맞잡고 서 있는 모습입니다. 언뜻 보면 아내가 임신한 것처럼 보이지만, 사실 당시 북유럽 귀족 여성들 사이에서 유행하던 ‘배를 볼록하게 보이게 옷자락을 들어 올리는 포즈’로 풍요와 다산을 상징합니다.\n\n유화 기법의 선구자인 얀 반 에이크는 샹들리에의 금속 광택, 강아지의 털 한 올, 창가의 오렌지까지 사진처럼 정밀하게 그려내며 당시 부부의 엄청난 재력을 과시했습니다.',
-            detail: '두 사람 사이 벽에 걸린 둥근 볼록 거울을 확대해 보세요! 거울 속에 부부의 뒷모습뿐만 아니라, 이 장면을 바라보고 있는 파란 옷의 남자(화가 자신)가 비쳐 있습니다. 거울 바로 위 벽에는 라틴어로 “얀 반 에이크가 1434년 이곳에 있었다”라는 위트 있는 서명까지 적혀 있습니다.'
-          },
-          {
-            id: 'ambassadors',
-            title: '대사들',
-            titleEn: 'The Ambassadors',
-            artist: '한스 홀바인 (Hans Holbein the Younger)',
-            year: '1533년',
-            medium: '오크 패널에 유채',
-            image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Hans_Holbein_the_Younger_-_The_Ambassadors_-_Google_Art_Project.jpg/800px-Hans_Holbein_the_Younger_-_The_Ambassadors_-_Google_Art_Project.jpg',
-            hook: '“화려한 성공과 부귀영화 한가운데, 교묘하게 숨겨둔 소름 돋는 해골의 경고”',
-            story: '영국 헨리 8세 궁정에 파견된 젊은 프랑스 외교관과 주교의 초상화입니다. 두 사람 사이의 선반에는 천구의, 해시계, 지구본, 류트 등 당시 최고 수준의 과학과 예술 도구가 빼곡히 놓여 있어 두 남자의 지성과 권력을 뽐내고 있습니다.\n\n하지만 16세기 유럽은 종교개혁으로 극심한 갈등을 겪던 시기였습니다. 화가는 화려해 보이는 이 그림 곳곳에 당시 시대의 불안과 인간 삶의 덧없음(메멘토 모리)을 치밀하게 숨겨두었습니다.',
-            detail: '그림 바닥 중앙을 가로지르는 정체불명의 길쭉한 물체가 보이시나요? 스마트폰이나 화면을 오른쪽 아래에서 비스듬히 기울여 보면, 놀랍게도 완벽한 비율의 ‘사람 해골’이 나타납니다. 또한 선반 위 류트의 줄 하나가 끊어져 있는데, 이는 당시 분열된 교회의 불협화음을 상징합니다.'
+            image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Van_Eyck_-_Arnolfini_Portrait.jpg?width=900',
+            commentary: '15세기 북유럽 유화의 기적이라 불리는 걸작입니다. 부유한 이탈리아 상인 조반니 아르놀피니와 그의 아내가 손을 맞잡고 서 있는 이 장면은 단순한 초상화를 넘어, 화가가 직접 증인으로 서명한 ‘결혼 증서’ 같은 작품입니다. 유화 기법의 선구자인 얀 반 에이크는 샹들리에의 금속 광택과 모피의 질감까지 사진처럼 정밀하게 구현했습니다.',
+            detail: '방 중앙 벽에 걸린 둥근 볼록거울을 자세히 들여다보세요. 거울 속에 부부의 뒷모습뿐 아니라 이 장면을 바라보는 화가 본인의 모습이 비쳐 있으며, 거울 바로 위 벽면에는 라틴어로 “얀 반 에이크가 여기 있었다(1434)”라는 서명이 적혀 있습니다.',
+            point: '발밑의 강아지는 부부의 ‘충실함’을, 벗어둔 나막신은 ‘성스러운 공간’을, 대낮에도 샹들리에에 켜진 단 하나의 촛불은 모든 것을 지켜보는 ‘신의 임재’를 상징합니다.'
           },
           {
             id: 'sunflowers',
@@ -511,10 +446,22 @@
             artist: '빈센트 반 고흐 (Vincent van Gogh)',
             year: '1888년',
             medium: '캔버스에 유채',
-            image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Vincent_Willem_van_Gogh_127.jpg/800px-Vincent_Willem_van_Gogh_127.jpg',
-            hook: '“친구를 기다리며 방을 노란 태양으로 채우고 싶었던 고흐의 가장 따뜻한 설렘”',
-            story: '고흐가 평생 그린 해바라기 연작 중에서도 가장 유명한 이 작품은, 사실 사랑하는 친구 폴 고갱을 맞이하기 위해 그린 ‘웰컴 선물’이었습니다. 남프랑스 아를의 노란 집에 작업실을 꾸린 고흐는 고갱이 머물 방을 환하게 밝히고 싶어 15송이의 해바라기를 캔버스에 담아냈습니다.\n\n안타깝게도 두 천재의 동거는 성격 차이로 두 달 만에 비극적인 다툼으로 끝났지만, 고갱은 훗날 “해바라기만큼은 고흐가 세계 최고”라며 극찬을 아끼지 않았습니다.',
-            detail: '꽃잎을 자세히 보면 활짝 핀 꽃만 있는 것이 아니라 막 피어나려는 봉오리부터 시들어 고개를 숙인 꽃까지 모두 섞여 있습니다. 고흐는 꽃의 탄생과 소멸을 한 화병에 담아 ‘삶의 순환’을 표현했고, 화병 한가운데에 성(Van Gogh) 대신 친근한 이름 ‘Vincent’라고 서명했습니다.'
+            image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Vincent_van_Gogh_-_Sunflowers_(1888,_National_Gallery_London).jpg?width=900',
+            commentary: '남프랑스 아를의 ‘노란 집’에서 절친한 동료 화가 폴 고갱을 맞이하기 위해 그린 열다섯 송이의 해바라기입니다. 고흐는 고갱이 머물 방을 태양처럼 환하게 밝히고 싶어 이 연작에 온 마음을 쏟아부었습니다. 두 화가의 동거는 아쉽게도 비극으로 끝났지만, 고흐의 따뜻한 우정과 열정은 캔버스 위에 영원히 남았습니다.',
+            detail: '단순히 노란 물감 하나만 쓴 것이 아니라, 레몬 옐로부터 황토색·오렌지빛까지 노란색의 다채로운 변주를 겹겹이 쌓아 올렸습니다. 물감을 두껍게 발라 입체감을 살리는 임파스토(Impasto) 붓터치와 화병 중앙의 친근한 서명 ‘Vincent’를 확인해 보세요.',
+            point: '화병 속 꽃들을 보면 활짝 핀 꽃만 있는 것이 아니라, 막 피어나는 봉오리부터 시들어 고개를 숙인 꽃까지 모두 섞여 있습니다. 생명의 탄생과 소멸, 그 순환을 한 화병에 담아낸 고흐의 시선을 느껴보세요.'
+          },
+          {
+            id: 'ambassadors',
+            title: '대사들',
+            titleEn: 'The Ambassadors',
+            artist: '한스 홀바인 (Hans Holbein the Younger)',
+            year: '1533년',
+            medium: '오크 패널에 유채',
+            image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Holbein-ambassadors.jpg?width=900',
+            commentary: '영국 헨리 8세 궁정을 찾은 두 젊은 프랑스 외교관의 초상화입니다. 두 사람 사이의 2단 선반에는 지구본, 천구의, 해시계, 류트 등 당시 최고 수준의 과학과 예술 도구가 빼곡히 놓여 있어 르네상스 시대의 지성과 권력을 유감없이 보여줍니다.',
+            detail: '그림 바닥 중앙을 비스듬히 가로지르는 정체불명의 길쭉한 물체가 보입니다. 화면 오른쪽 아래에서 비스듬한 각도로 바라보면, 놀랍게도 완벽한 비율의 ‘사람 해골’이 나타나는 왜상(아나모포시스) 기법이 숨겨져 있습니다.',
+            point: '화려한 부귀영화와 지성의 정점 한가운데에 해골을 배치함으로써 “메멘토 모리(죽음을 기억하라)”라는 묵직한 경고를 던집니다. 선반 위 줄이 하나 끊어진 류트는 당시 종교개혁으로 분열된 교회의 불협화음을 암시합니다.'
           }
         ]
       },
@@ -525,33 +472,21 @@
         name: '오르세 미술관',
         nameEn: "Musée d'Orsay",
         established: 'EST. 1986',
-        photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Musee_d%27Orsay_nave.jpg/1280px-Musee_d%27Orsay_nave.jpg',
+        photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Paris_-_Mus%C3%A9e_d%27Orsay_-_big_clock_seen_from_the_interior.jpg?width=1200',
         subtitle: '벨 에포크 기차역에서 피어난 빛과 색채, 인상주의의 성지',
-        description: '파리 센강 변의 옛 오르세 기차역을 개조해 탄생한 낭만적인 미술관. 높은 유리 아치 천장 아래로 쏟아지는 자연광 속에서 밀레, 고흐, 르누아르의 19세기 걸작을 감상할 수 있습니다.',
+        description: '파리 센강 변의 옛 오르세 기차역을 개조해 탄생한 낭만적인 미술관. 거대한 아치형 유리 천장과 상징적인 대형 시계 아래로 쏟아지는 빛 속에서 19세기 사실주의와 인상주의의 걸작들을 만날 수 있습니다.',
         artworks: [
           {
-            id: 'gleaners',
-            title: '이삭 줍는 여인들',
-            titleEn: 'The Gleaners',
-            artist: '장 프랑수아 밀레 (Jean-François Millet)',
-            year: '1857년',
-            medium: '캔버스에 유채',
-            image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Jean-Fran%C3%A7ois_Millet_-_Gleaners_-_Google_Art_Project.jpg/800px-Jean-Fran%C3%A7ois_Millet_-_Gleaners_-_Google_Art_Project.jpg',
-            hook: '“평화로운 농촌 풍경? 당시 파리 상류층을 발칵 뒤집어 놓았던 가장 조용한 시위”',
-            story: '오늘날에는 따뜻하고 평화로운 명화로 사랑받지만, 1857년 파리 살롱전에 처음 공개되었을 때 이 그림은 엄청난 비난을 받았습니다. 당시 이삭 줍기는 수확이 끝난 밭에서 가장 가난한 빈민들에게만 허락된 일이었기 때문입니다.\n\n부유한 관람객들은 “가난한 농민을 너무 숭고하고 거대하게 그려 혁명을 부추긴다”며 불편해했지만, 밀레는 묵묵히 땀 흘리는 평범한 사람들의 존엄성을 황금빛 대지 위에 기록했습니다.',
-            detail: '그림의 앞쪽과 뒤쪽을 비교해 보세요. 앞쪽 세 여인이 허리를 굽혀 바닥의 이삭 몇 알을 줍는 동안, 저 멀리 배경에는 산더미처럼 쌓인 풍요로운 곡식 더미와 말을 탄 지주(감독관)가 보입니다. 밀레는 한 화면 안에 극명한 빈부격차를 절묘하게 대비시켰습니다.'
-          },
-          {
             id: 'rhone',
-            title: '아를의 별이 빛나는 밤',
+            title: '론 강의 별이 빛나는 밤',
             titleEn: 'Starry Night Over the Rhône',
             artist: '빈센트 반 고흐 (Vincent van Gogh)',
             year: '1888년',
             medium: '캔버스에 유채',
-            image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Starry_Night_Over_the_Rhone.jpg/800px-Starry_Night_Over_the_Rhone.jpg',
-            hook: '“어둠 속에서도 가장 찬란한 색을 발견해 낸 고흐의 낭만적인 밤산책”',
-            story: '뉴욕 현대미술관의 소용돌이치는 〈별이 빛나는 밤〉보다 1년 앞서 그려진 작품입니다. 고흐는 밤하늘을 칠할 때 검은색을 거의 쓰지 않았습니다. 대신 깊은 코발트블루와 프러시안 블루 위에 아를 시내의 노란 가스등 불빛이 론강 물결에 길게 반사되는 장면을 포착했습니다.\n\n동생 테오에게 보낸 편지에서 고흐는 “밤이 낮보다 훨씬 더 다채롭고 생생하다”고 적으며, 캄캄한 밤에도 희망과 아름다움을 찾아내려 애썼습니다.',
-            detail: '하늘 위 북두칠성의 별빛을 따라 시선을 아래쪽 강변으로 내려보세요. 어두운 둑길을 다정하게 팔짱을 끼고 걷고 있는 연인의 모습이 보입니다. 평생 외로웠던 고흐가 밤의 낭만 속에 조용히 그려 넣은 ‘사랑에 대한 동경’이 담긴 디테일입니다.'
+            image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Starry_Night_Over_the_Rhone.jpg?width=900',
+            commentary: '아를의 고요한 밤하늘과 론 강 수면에 길게 반사된 가스등 불빛을 담아낸 걸작입니다. 고흐는 동생 테오에게 보낸 편지에서 “밤이 낮보다 훨씬 더 다채롭고 생생하다”고 적으며, 캄캄한 밤에도 희망과 황홀한 색채를 찾아내려 애썼습니다.',
+            detail: '밤하늘과 강물을 표현하면서 검은색을 거의 사용하지 않았습니다. 대신 깊은 코발트블루와 프러시안 블루 위에 황금빛 노란색 붓터치를 얹어, 별빛과 가로등이 물결 위에서 일렁이는 듯한 생동감을 완성했습니다.',
+            point: '하늘 위 북두칠성의 별빛을 따라 시선을 아래쪽 강변으로 천천히 내려보세요. 어두운 둑길을 다정하게 팔짱을 끼고 걷는 연인의 실루엣에서 평생 사랑을 동경했던 고흐의 낭만이 전해집니다.'
           },
           {
             id: 'galette',
@@ -560,10 +495,22 @@
             artist: '피에르 오귀스트 르누아르 (Pierre-Auguste Renoir)',
             year: '1876년',
             medium: '캔버스에 유채',
-            image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Pierre-Auguste_Renoir%2C_Le_Moulin_de_la_Galette.jpg/800px-Pierre-Auguste_Renoir%2C_Le_Moulin_de_la_Galette.jpg',
-            hook: '“세상에는 이미 불행이 너무 많으니, 그림만은 행복해야 한다던 화가의 눈부신 일요일”',
-            story: '파리 몽마르트르 언덕의 야외 댄스홀 ‘물랭 드 라 갈레트’에서 일요일 오후를 즐기는 젊은이들의 모습입니다. 당시 평범한 노동자, 모델, 예술가들이 입장료 몇 푼만 내고 모여 춤추고 수다를 떨던 핫플레이스였습니다.\n\n르누아르는 아카시아 나뭇잎 사이로 쏟아지는 햇살이 사람들의 모자와 옷, 바닥에 반짝이며 흩어지는 순간을 생생하게 잡아냈습니다. 그림을 보고 있으면 당장이라도 경쾌한 왈츠 음악과 웃음소리가 들려오는 듯합니다.',
-            detail: '그림 속 인물들은 상상 속 인물이 아니라 실제 르누아르의 절친한 친구들과 몽마르트르 모델들입니다. 특히 앞쪽 테이블에 앉아 맥주와 술잔을 앞에 두고 웃고 있는 남자들은 당시 르누아르와 어울리던 화가와 비평가 친구들의 실제 얼굴입니다.'
+            image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Pierre-Auguste_Renoir,_Le_Moulin_de_la_Galette.jpg?width=900',
+            commentary: '19세기 파리 몽마르트르 언덕의 야외 댄스홀에서 일요일 오후를 만끽하는 젊은이들의 모습을 담은 인상주의 최고의 찬가입니다. “세상에는 이미 불행이 너무 많으니 그림만은 행복해야 한다”고 말했던 르누아르의 철학이 화면 가득 넘실거립니다.',
+            detail: '아카시아 나뭇잎 사이로 쏟아지는 오후의 햇살이 춤추는 사람들의 모자, 옷자락, 얼굴 위에 얼룩처럼 내려앉은 순간을 주목해 보세요. 그림자마저 어두운 회색이 아니라 푸른빛과 보랏빛으로 표현해 생기를 더했습니다.',
+            point: '화면을 바라보고 있으면 당장이라도 경쾌한 왈츠 음악과 웃음소리가 들려오는 듯합니다. 앞쪽 테이블에 앉아 대화를 나누는 인물들은 실제 르누아르의 절친한 화가·비평가 친구들의 얼굴입니다.'
+          },
+          {
+            id: 'gleaners',
+            title: '이삭 줍는 여인들',
+            titleEn: 'The Gleaners',
+            artist: '장 프랑수아 밀레 (Jean-François Millet)',
+            year: '1857년',
+            medium: '캔버스에 유채',
+            image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Jean-Fran%C3%A7ois_Millet_-_Des_glaneuses.jpg?width=900',
+            commentary: '추수가 끝난 황금빛 들판에서 허리를 깊이 숙여 땅에 떨어진 이삭을 줍는 세 농부 여인의 숭고한 노동을 그린 사실주의의 상징입니다. 화려한 신화나 영웅 대신 평범한 민중의 일상과 존엄을 경건하게 기록했습니다.',
+            detail: '화면의 앞쪽과 뒤쪽을 대비해 보세요. 앞쪽 세 여인이 몇 알 남지 않은 이삭을 줍는 동안, 저 멀리 배경에는 산더미처럼 쌓인 풍요로운 곡식 더미와 말을 탄 지주가 보입니다. 당시 파리 상류층이 불편해했던 빈부격차의 단면입니다.',
+            point: '세 여인의 굽은 등이 만드는 리듬감 있는 곡선과 황금빛 오후의 햇살이 어우러져, 고단한 노동이 마치 성스러운 의식처럼 숭고하게 다가옵니다.'
           }
         ]
       },
@@ -574,9 +521,9 @@
         name: '우피치 미술관',
         nameEn: 'Uffizi Gallery',
         established: 'EST. 1581',
-        photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Uffizi_Gallery_corridor.jpg/1280px-Uffizi_Gallery_corridor.jpg',
+        photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Corridoio_vasariano_da_uffizi.JPG?width=1200',
         subtitle: '메디치 가문이 남긴 르네상스와 신화의 보고',
-        description: '피렌체 아르노강 변에 위치한 세계에서 가장 오래된 미술관 중 하나. 화려한 천장 프레스코화가 이어지는 긴 회랑을 따라 그리스·로마 신화의 우아한 아름다움과 천재 화가들의 극적인 비하인드 스토리가 펼쳐집니다.',
+        description: '피렌체 아르노강 변에 자리한 세계에서 가장 오래된 미술관 중 하나. 메디치 가문이 수집한 찬란한 르네상스 회화와 신화 속 걸작들이 장엄한 회랑을 따라 펼쳐집니다.',
         artworks: [
           {
             id: 'venus',
@@ -585,10 +532,10 @@
             artist: '산드로 보티첼리 (Sandro Botticelli)',
             year: '1485년경',
             medium: '캔버스에 템페라',
-            image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Sandro_Botticelli_-_La_nascita_di_Venere_-_Google_Art_Project_-_edited.jpg/800px-Sandro_Botticelli_-_La_nascita_di_Venere_-_Google_Art_Project_-_edited.jpg',
-            hook: '“중세의 금기를 깨고 1,000년 만에 부활한 여신, 그리고 피렌체 최고 미녀의 비극”',
-            story: '바다 거품에서 태어난 사랑과 미의 여신 비너스가 커다란 조개껍데기를 타고 키프로스 해안에 도착하는 신화 속 장면입니다. 신의 이야기만 그리던 엄격한 중세 시대를 지나, 인간의 아름다운 육체를 당당히 주인공으로 세운 르네상스의 상징적인 걸작입니다.\n\n비너스의 모델은 당시 피렌체에서 가장 아름답기로 소문난 귀족 여성 ‘시모네타 베스푸치’로 알려져 있습니다. 그녀는 불과 22세에 요절했지만, 보티첼리는 평생 그녀를 뮤즈로 삼았고 죽어서도 그녀의 발치에 묻어달라고 유언할 정도였습니다.',
-            detail: '비너스의 몸을 자세히 보면 목이 비정상적으로 길고, 왼쪽 어깨가 뚝 떨어져 있으며, 다리 각도도 실제로는 서 있기 힘든 자세입니다. 보티첼리는 해부학적 정확함보다 우아하고 흐르는 듯한 ‘아름다운 곡선’을 위해 일부러 신체 비율을 과감하게 왜곡했습니다.'
+            image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Birth_of_Venus_Botticelli.jpg?width=900',
+            commentary: '서풍의 신 제피로스의 숨결에 실려 커다란 조개껍데기를 타고 키프로스 해안에 도착하는 미의 여신 비너스를 그렸습니다. 엄격한 중세의 금기를 깨고 그리스 신화의 우아한 인체미를 1,000년 만에 부활시킨 르네상스의 아이콘입니다.',
+            detail: '비너스의 신체 비율을 유심히 보면 목이 유난히 길고 왼쪽 어깨가 뚝 떨어져 있으며, 실제로는 중심을 잡기 힘든 자세입니다. 보티첼리는 해부학적 정확함보다 흐르는 듯한 ‘우아한 곡선미’를 위해 과감히 비율을 왜곡했습니다.',
+            point: '왼쪽에서 바람을 불어 장미 꽃잎을 흩날리는 제피로스, 오른쪽에서 꽃무늬 망토를 펼쳐 여신을 맞이하는 계절의 여신 호라이가 만드는 완벽한 대칭 구도를 감상해 보세요.'
           },
           {
             id: 'primavera',
@@ -597,10 +544,10 @@
             artist: '산드로 보티첼리 (Sandro Botticelli)',
             year: '1482년경',
             medium: '포플러 패널에 템페라',
-            image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Botticelli-primavera.jpg/800px-Botticelli-primavera.jpg',
-            hook: '“메디치 가문의 결혼을 축복하기 위해 오렌지 숲속에 펼쳐놓은 신화 속 판타지”',
-            story: '피렌체를 지배하던 메디치 가문의 결혼 선물로 제작된 그림으로 추정됩니다. 오른쪽에서 왼쪽으로 이야기가 흐릅니다. 서풍의 신 제피로스가 님프 클로리스를 붙잡자, 그녀가 꽃의 여신 ‘플로라’로 변신하며 온 세상에 봄꽃을 뿌리는 장면이 펼쳐집니다.\n\n한가운데에는 비너스가 우아하게 서서 이 모든 사랑과 풍요의 축제를 지휘하고 있고, 왼쪽에서는 삼미신(세 명의 여신)이 손을 맞잡고 춤을 추고 있습니다.',
-            detail: '발밑의 풀밭을 유심히 들여다보세요. 식물학자들이 분석한 결과, 보티첼리가 바닥에 그려 넣은 꽃과 풀은 무려 500여 종에 달하며, 그중 190종 이상이 실제 피렌체의 봄에 피어나는 식물들로 정확하게 식별될 만큼 정교합니다.'
+            image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Botticelli-primavera.jpg?width=900',
+            commentary: '오렌지 숲속에서 중앙의 비너스를 중심으로 삼미신, 꽃의 여신 플로라, 전령의 신 메르쿠리우스가 어우러진 신비로운 알레고리입니다. 피렌체를 지배한 메디치 가문의 결혼을 축복하기 위해 제작된 걸작으로 전해집니다.',
+            detail: '인물들의 발밑 풀밭을 확대해 보세요. 식물학자들이 분석한 결과 화면 바닥에만 무려 500여 종의 식물이 그려져 있으며, 그중 190종 이상이 실제 피렌체의 봄에 피는 꽃과 풀로 정확히 식별될 만큼 정교합니다.',
+            point: '이야기는 오른쪽에서 왼쪽으로 흐릅니다. 서풍의 신 제피로스가 님프 클로리스를 붙잡자 그녀가 꽃의 여신 플로라로 변신하며 온 세상에 봄꽃을 뿌리는 신화적 변신의 순간을 따라가 보세요.'
           },
           {
             id: 'medusa',
@@ -609,10 +556,10 @@
             artist: '카라바조 (Caravaggio)',
             year: '1597년',
             medium: '나무 방패 위 캔버스에 유채',
-            image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Caravaggio_-_Medusa_-_Google_Art_Project.jpg/800px-Caravaggio_-_Medusa_-_Google_Art_Project.jpg',
-            hook: '“목이 베이는 0.1초의 충격! 천재이자 문제아 화가가 자신의 얼굴로 그린 괴물”',
-            story: '그리스 신화에서 눈을 마주치면 돌로 변해버리는 괴물 메두사가 영웅 페르세우스에게 목이 베이는 찰나의 순간을 그렸습니다. 캔버스가 아니라 실제로 볼록한 ‘나무 방패’ 위에 그려져 있어, 미술관에서 마주하면 당장이라도 튀어나올 듯한 압도적인 입체감을 줍니다.\n\n이 그림을 그린 카라바조는 빛과 어둠의 마술사로 불린 천재였지만, 평소 성격이 불같아 싸움과 살인 사건에 휘말려 도망자 신세로 짧은 생을 마감한 파란만장한 화가였습니다.',
-            detail: '공포에 질려 눈을 크게 뜨고 비명을 지르는 메두사의 얼굴을 자세히 보세요. 놀랍게도 여성 괴물인 메두사의 얼굴은 바로 ‘카라바조 자신의 얼굴’입니다. 그는 거울을 보며 스스로 끔찍한 표정을 지어보고 그 모습을 그대로 방패 위에 옮겨 그렸습니다.'
+            image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Medusa-Caravaggio_(Uffizi).jpg?width=900',
+            commentary: '눈을 마주치면 돌로 변하는 괴물 메두사의 잘린 머리를 평면 캔버스가 아닌 실제 ‘볼록한 나무 방패’ 위에 그린 작품입니다. 페르세우스의 거울 방패에 비친 자신의 모습을 보고 경악하는 0.1초의 찰나를 압도적인 사실감으로 포착했습니다.',
+            detail: '극적인 명암 대비(키아로스쿠로) 속에서 쉭쉭거리는 독사 머리카락과 뿜어져 나오는 피, 공포에 질려 눈을 크게 뜬 표정이 방패의 곡면과 맞물려 당장이라도 튀어나올 듯한 입체감을 줍니다.',
+            point: '놀랍게도 여성 괴물인 메두사의 얼굴 모델은 바로 ‘카라바조 자신’입니다. 거울을 보며 스스로 끔찍한 표정을 지어보고 그 모습을 그대로 옮겨 그린 바로크 거장의 대담한 전율을 느껴보세요.'
           }
         ]
       }
@@ -673,7 +620,7 @@
       });
     }
 
-    // 3개국 미술관 입구 카드 렌더링 (고화질 건축 사진 + 3D 틸트)
+    // 3개국 미술관 입구 카드 렌더링 (선명한 건축 사진 + 하단 그라데이션 + 3D 틸트)
     function renderMuseumSelector() {
       const container = document.getElementById('museum-selector');
       container.innerHTML = Object.values(MUSEUMS).map(m => `
@@ -682,42 +629,41 @@
             onclick="selectMuseum('${m.id}', true)"
             id="tab-${m.id}"
             data-tilt="7"
-            class="museum-tab tilt-card w-full text-left rounded-2xl overflow-hidden border border-brass/20 bg-panel group relative h-[320px] sm:h-[350px] flex flex-col justify-end shadow-[0_20px_45px_rgba(0,0,0,0.6)]"
+            class="museum-tab tilt-card w-full text-left rounded-2xl overflow-hidden border border-brass/25 bg-panel group relative h-[350px] sm:h-[380px] flex flex-col justify-end shadow-[0_22px_50px_rgba(0,0,0,0.65)]"
           >
-            <!-- 미술관 실제 건축/내부 사진 -->
+            <!-- 미술관 실제 고화질 사진 -->
             <img
               src="${m.photo}"
               alt="${m.name}"
               referrerpolicy="no-referrer"
               loading="lazy"
-              onerror="this.style.opacity='0'"
               class="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-110"
             >
-            <!-- 고급 다크 그라데이션 오버레이 -->
-            <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/65 to-obsidian/20 group-hover:via-obsidian/50 transition-colors duration-500"></div>
+            <!-- 사진이 선명히 보이면서 하단 텍스트만 또렷하게 받쳐주는 그라데이션 -->
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/55 to-transparent group-hover:via-obsidian/40 transition-colors duration-500"></div>
             <!-- 3D 반사광 레이어 -->
             <div class="tilt-glare rounded-2xl"></div>
 
-            <!-- 상단 국가 및 설립연도 배지 -->
+            <!-- 상단 국가 배지 -->
             <div class="absolute top-4 inset-x-5 z-10 flex items-center justify-between">
-              <span class="px-2.5 py-1 rounded-full bg-obsidian/70 backdrop-blur-sm border border-brass/30 text-[10px] font-medium tracking-[0.2em] text-brass-light uppercase">
+              <span class="px-3 py-1 rounded-full bg-obsidian/75 backdrop-blur-sm border border-brass/35 text-[10px] font-medium tracking-[0.2em] text-brass-light uppercase">
                 ${m.country}
               </span>
-              <span class="tab-indicator w-2.5 h-2.5 rounded-full bg-parchment/30 border border-brass/50 transition-all"></span>
+              <span class="tab-indicator w-2.5 h-2.5 rounded-full bg-parchment/40 border border-brass/60 transition-all"></span>
             </div>
 
             <!-- 하단 미술관 정보 -->
             <div class="relative z-10 p-6">
-              <p class="font-display italic text-xs tracking-wider text-brass-light/90 mb-1">${m.nameEn} · ${m.established}</p>
-              <h3 class="font-serif text-2xl font-semibold text-parchment group-hover:text-brass-light transition-colors">
+              <p class="font-display italic text-xs tracking-wider text-brass-light mb-1">${m.nameEn} · ${m.established}</p>
+              <h2 class="font-serif text-2xl font-semibold text-parchment group-hover:text-brass-light transition-colors drop-shadow">
                 ${m.countryKr} · ${m.name}
-              </h3>
-              <p class="text-xs text-parchment/75 font-light mt-2.5 leading-relaxed line-clamp-2">
+              </h2>
+              <p class="text-xs text-parchment/85 font-light mt-2 leading-relaxed line-clamp-2">
                 ${m.subtitle}
               </p>
-              <div class="mt-4 pt-3 border-t border-brass/20 flex items-center justify-between text-[11px] tracking-[0.18em] uppercase text-brass">
-                <span>Enter Gallery</span>
-                <span class="group-hover:translate-x-1 transition-transform">→</span>
+              <div class="mt-4 pt-3 border-t border-brass/25 flex items-center justify-between text-[11px] font-medium tracking-[0.18em] uppercase text-brass-light">
+                <span>ENTER GALLERY</span>
+                <span class="group-hover:translate-x-1.5 transition-transform">→</span>
               </div>
             </div>
           </button>
@@ -732,18 +678,18 @@
       currentMuseumId = museumId;
       const museum = MUSEUMS[museumId];
 
-      // 미술관 입구 카드 활성 테두리 업데이트
+      // 미술관 입구 카드 활성 상태 업데이트
       document.querySelectorAll('.museum-tab').forEach(tab => {
         const isActive = tab.id === `tab-${museumId}`;
         tab.classList.toggle('border-brass', isActive);
         tab.classList.toggle('ring-1', isActive);
-        tab.classList.toggle('ring-brass/60', isActive);
-        tab.classList.toggle('border-brass/20', !isActive);
+        tab.classList.toggle('ring-brass/70', isActive);
+        tab.classList.toggle('border-brass/25', !isActive);
 
         const dot = tab.querySelector('.tab-indicator');
         dot.classList.toggle('bg-brass', isActive);
-        dot.classList.toggle('shadow-[0_0_12px_#E4C890]', isActive);
-        dot.classList.toggle('bg-parchment/30', !isActive);
+        dot.classList.toggle('shadow-[0_0_12px_#E5C88B]', isActive);
+        dot.classList.toggle('bg-parchment/40', !isActive);
       });
 
       // 상단 네비게이션 활성 상태 업데이트
@@ -785,13 +731,8 @@
                         alt="${art.title} - ${art.artist}"
                         referrerpolicy="no-referrer"
                         loading="lazy"
-                        onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');"
                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                       >
-                      <div class="hidden flex-col items-center justify-center w-full h-full bg-panel p-5 text-center">
-                        <span class="text-[10px] tracking-[0.25em] text-brass uppercase mb-1.5">Masterpiece 0${index + 1}</span>
-                        <p class="font-serif text-sm font-semibold text-parchment">${art.title}</p>
-                      </div>
                       <!-- 호버 시 도슨트 배지 -->
                       <div class="absolute bottom-3 right-3 px-3.5 py-1.5 rounded-full bg-obsidian/85 backdrop-blur-sm border border-brass/40 text-brass-light text-[11px] tracking-wider opacity-0 group-hover:opacity-100 transition-opacity duration-300 shadow-lg">
                         도슨트 감상 →
@@ -803,10 +744,10 @@
             </div>
           </div>
 
-          <!-- 액자 하단 유럽식 다크 황동 명패 (Brass Placard) -->
+          <!-- 액자 하단 다크 황동 명패 (Brass Plaque) -->
           <button
             onclick="openModal('${museum.id}', ${index})"
-            class="brass-placard mt-6 w-[88%] rounded-md px-5 py-4 text-center hover:border-brass/70 transition-colors"
+            class="brass-placard mt-6 w-[88%] rounded-md px-5 py-4 text-center hover:border-brass/75 transition-colors"
           >
             <div class="flex items-center justify-center gap-2 text-[10px] tracking-[0.25em] text-brass uppercase mb-1">
               <span>NO. 0${index + 1}</span>
@@ -817,7 +758,7 @@
               ${art.title}
             </h3>
             <p class="font-display italic text-xs text-mist mt-0.5">${art.titleEn}</p>
-            <p class="text-[11px] text-parchment/70 mt-2 font-light">${art.artist}</p>
+            <p class="text-[11px] text-parchment/75 mt-2 font-light">${art.artist}</p>
           </button>
         </article>
       `).join('');
@@ -850,24 +791,14 @@
 
       isZoomed = false;
       const img = document.getElementById('modal-img');
-      const fallback = document.getElementById('modal-img-fallback');
+      img.classList.remove('zoomed-img');
+      img.src = art.image;
+      img.alt = `${art.title} - ${art.artist}`;
 
-      img.classList.remove('hidden', 'zoomed-img');
-      fallback.classList.add('hidden');
-      fallback.classList.remove('flex');
-      document.getElementById('fallback-title').textContent = art.title;
       document.getElementById('zoom-hint').innerHTML = `
         <svg class="w-3.5 h-3.5 text-brass" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 18a7 7 0 100-14 7 7 0 000 14zm0-10v6m-3-3h6"/></svg>
         그림 클릭 시 확대
       `;
-
-      img.onerror = () => {
-        img.classList.add('hidden');
-        fallback.classList.remove('hidden');
-        fallback.classList.add('flex');
-      };
-      img.src = art.image;
-      img.alt = `${art.title} - ${art.artist}`;
 
       document.getElementById('modal-museum').textContent = `${museum.countryKr} · ${museum.name} (${museum.nameEn})`;
       document.getElementById('modal-title').textContent = art.title;
@@ -875,9 +806,9 @@
       document.getElementById('modal-artist').textContent = art.artist;
       document.getElementById('modal-year').textContent = art.year;
       document.getElementById('modal-medium').textContent = art.medium;
-      document.getElementById('modal-hook').textContent = art.hook;
-      document.getElementById('modal-story').textContent = art.story;
+      document.getElementById('modal-commentary').textContent = art.commentary;
       document.getElementById('modal-detail').textContent = art.detail;
+      document.getElementById('modal-point').textContent = art.point;
     }
 
     // 모달 내 이전 / 다음 작품 이동
@@ -925,7 +856,7 @@
 
       try {
         window.speechSynthesis.cancel();
-        const script = `${art.title}. ${art.artist}의 작품입니다. ${art.hook} ${art.story} 그림 속 숨은 디테일입니다. ${art.detail}`;
+        const script = `${art.title}. ${art.artist}의 작품입니다. ${art.commentary} 숨은 디테일입니다. ${art.detail} 감상 포인트입니다. ${art.point}`;
         const utterance = new SpeechSynthesisUtterance(script);
         utterance.lang = 'ko-KR';
         utterance.rate = 0.95;
